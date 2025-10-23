@@ -1,1 +1,253 @@
-a
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DaysFinder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 30px 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .title-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .title-icon {
+            width: 32px;
+            height: 32px;
+            margin-right: 12px;
+            color: #4a6cf7;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 24px;
+        }
+
+        .date-input-container {
+            margin-bottom: 25px;
+        }
+
+        .date-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+            font-size: 16px;
+        }
+
+        .date-input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            background-color: #f9f9f9;
+            transition: border-color 0.3s;
+        }
+
+        .date-input:focus {
+            outline: none;
+            border-color: #a0a0a0;
+            background-color: white;
+        }
+
+        .calculate-btn {
+            background-color: #4a6cf7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+
+        .calculate-btn:hover {
+            background-color: #3a5ce4;
+        }
+
+        .result-container {
+            margin-top: 30px;
+            padding: 25px;
+            background-color: #f0f4ff;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #d1e0ff;
+            box-shadow: 0 2px 8px rgba(74, 108, 247, 0.1);
+        }
+
+        .result-title {
+            font-size: 18px;
+            color: #3a506b;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .result-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a56db;
+            margin-bottom: 20px;
+            padding: 10px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #888;
+            font-size: 14px;
+        }
+
+        .heart {
+            color: #e74c3c;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px 15px;
+            }
+            
+            h1 {
+                font-size: 22px;
+            }
+            
+            .result-value {
+                font-size: 24px;
+            }
+            
+            .title-icon {
+                width: 28px;
+                height: 28px;
+                margin-right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="title-container">
+            <svg class="title-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <h1>DaysFinder</h1>
+        </div>
+        
+        <div class="date-input-container">
+            <label class="date-label" for="from-date">From</label>
+            <input type="date" id="from-date" class="date-input">
+        </div>
+        
+        <div class="date-input-container">
+            <label class="date-label" for="to-date">To</label>
+            <input type="date" id="to-date" class="date-input">
+        </div>
+        
+        <button id="calculate-btn" class="calculate-btn">Calculate Difference</button>
+        
+        <div id="result-container" class="result-container" style="display: none;">
+            <div class="result-title">Date Difference</div>
+            <div id="result-value" class="result-value"></div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        Made with <span class="heart">❤️</span> by Sauravhhh
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fromDateInput = document.getElementById('from-date');
+            const toDateInput = document.getElementById('to-date');
+            const calculateBtn = document.getElementById('calculate-btn');
+            const resultContainer = document.getElementById('result-container');
+            const resultValue = document.getElementById('result-value');
+            
+            // Set default values (same as in the image)
+            fromDateInput.value = '2025-09-08';
+            toDateInput.value = '2027-09-28';
+            
+            // Calculate date difference
+            function calculateDateDifference() {
+                const fromDate = new Date(fromDateInput.value);
+                const toDate = new Date(toDateInput.value);
+                
+                if (isNaN(fromDate) || isNaN(toDate)) {
+                    alert('Please select valid dates');
+                    return;
+                }
+                
+                if (fromDate > toDate) {
+                    alert('"From" date must be earlier than "To" date');
+                    return;
+                }
+                
+                // Calculate years, months, and days
+                let years = toDate.getFullYear() - fromDate.getFullYear();
+                let months = toDate.getMonth() - fromDate.getMonth();
+                let days = toDate.getDate() - fromDate.getDate();
+                
+                if (days < 0) {
+                    months--;
+                    const lastMonth = new Date(toDate.getFullYear(), toDate.getMonth(), 0);
+                    days += lastMonth.getDate();
+                }
+                
+                if (months < 0) {
+                    years--;
+                    months += 12;
+                }
+                
+                // Display the result
+                resultValue.textContent = `${years} years ${months} months ${days} days`;
+                resultContainer.style.display = 'block';
+            }
+            
+            // Add event listener to calculate button
+            calculateBtn.addEventListener('click', calculateDateDifference);
+            
+            // Calculate on initial load
+            calculateDateDifference();
+        });
+    </script>
+</body>
+  </html>
